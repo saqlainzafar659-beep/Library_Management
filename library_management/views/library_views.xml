@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Odoo UI is mostly defined in XML "data" files.
+  Each <record> creates or updates a row in an Odoo system model
+  (ir.ui.view, ir.actions.act_window, ir.ui.menu, and similar).
+
+  Load order tip: define views first, then the action that uses them,
+  then menus that open the action.
+-->
+<odoo>
+
+    <!--
+      SECTION: LIST (TREE) VIEW
+      Shows many books as rows and columns in a table.
+      In Odoo 17 you can use <list> (newer) or <tree> (classic).
+      Both work; <list> is preferred in Odoo 17 and later.
+    -->
+    <record id="view_library_book_tree" model="ir.ui.view">
+        <!--
+          id = unique XML ID inside this module
+               (full ID becomes library_management.view_library_book_tree)
+          model = which system model we are writing to
+               ir.ui.view stores all form, list, kanban, and search view definitions
+        -->
+
+        <!-- Human-readable name for this view (visible in developer mode). -->
+        <field name="name">library.book.tree</field>
+
+        <!-- Which business model this view belongs to (must match _name). -->
+        <field name="model">library.book</field>
+
+        <!-- The actual view architecture (UI layout) lives inside arch. -->
+        <field name="arch" type="xml">
+            <!--
+              <tree> = list/table view (classic tag; <list> also works in Odoo 17).
+              Optional attributes:
+                string: title of the list
+                create / edit / delete: enable or disable those buttons
+            -->
+            <tree string="Library Books">
+                <!--
+                  Each <field> becomes a column.
+                  Odoo reads the field definition from the Python model
+                  (label, type, widget defaults, and so on).
+                -->
+                <field name="book_name"/>
+                <field name="author"/>
+                <field name="isbn"/>
+                <field name="is_issued"/>
+                <field name="city"/>
+                <field name="weather_info"/>
+            </tree>
+        </field>
+    </record>
+
+    <!--
+      SECTION: FORM VIEW
+      Used when opening one book to create or edit it.
+      Layout uses <sheet>, groups, and fields.
+    -->
+    <record id="view_library_book_form" model="ir.ui.view">
+        <field name="name">library.book.form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <!-- <form> wraps the whole detail screen for one record. -->
+            <form string="Library Book">
+                <!-- Header buttons sit above the sheet (standard Odoo pattern). -->
+                <header>
+                    <button name="action_get_weather"
+                            type="object"
+                            string="Get Weather"
+                            class="btn-primary"/>
+                </header>
+                <!--
+                  <sheet> is the main content card (standard Odoo look).
+                  Outside the sheet you can add header buttons or a statusbar later.
+                -->
+                <sheet>
+                    <!--
+                      <group> arranges fields in columns.
+                      Two nested groups side by side is a common pattern.
+                    -->
+                    <group>
+                        <group string="Book Details">
+                            <!--
+                              required="1" forces the user to fill the field
+                              in the UI (in addition to required=True in Python).
+                            -->
+                            <field name="book_name" required="1"/>
+                            <field name="author"/>
+                        </group>
+                        <group string="Status">
+                            <field name="isbn"/>
+                            <!-- Boolean fields render as a checkbox by default. -->
+                            <field name="is_issued"/>
+                            <field name="city"/>
+                            <field name="weather_info"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!--
+      SECTION: ACTION WINDOW
+      An "action" is what happens when the user clicks a menu item.
+      ir.actions.act_window opens a model in list/form (or other) mode.
+    -->
+    <record id="action_library_book" model="ir.actions.act_window">
+        <!-- Title shown in the breadcrumb / window header. -->
+        <field name="name">Books</field>
+
+        <!-- Model whose records will be listed or edited. -->
+        <field name="res_model">library.book</field>
+
+        <!--
+          view_mode lists allowed view types, in preferred order.
+          First one is the default when opening the action.
+          "tree,form" and "list,form" both work; list is Odoo 17 style.
+        -->
+        <field name="view_mode">tree,form</field>
+
+        <!-- Optional help text shown when there are no records yet. -->
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first library book
+            </p>
+            <p>
+                Add book name, author, ISBN, and track whether it is issued.
+            </p>
+        </field>
+    </record>
+
+    <!--
+      SECTION: MENU ITEMS
+      Menus build the sidebar hierarchy.
+      Parent / root menu: section name (no action required)
+      Child menu: usually opens an action via action="..."
+    -->
+
+    <!--
+      Root menu: appears as a top-level app/section in the sidebar.
+      sequence controls ordering among sibling menus (lower = higher up).
+      web_icon is optional (module,path_to_icon); omitted here for simplicity.
+    -->
+    <menuitem
+        id="menu_library_root"
+        name="Library Management"
+        sequence="10"/>
+
+    <!--
+      Child menu under Library Management.
+      action = XML ID of the act_window defined above.
+      Clicking this opens the Books list/form views.
+    -->
+    <menuitem
+        id="menu_library_books"
+        name="Books"
+        parent="menu_library_root"
+        action="action_library_book"
+        sequence="10"/>
+
+</odoo>
